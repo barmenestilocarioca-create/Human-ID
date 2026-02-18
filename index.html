@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Human ID | Koda Studio Artes - Portal Seguro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #03050a;
+            --bg-card: #0a0e17;
+            --bg-card-hover: #111826;
+            --accent-cyan: #00e5ff;
+            --accent-green: #00ff88;
+            --accent-purple: #b054ff;
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --glow-cyan: 0 0 20px rgba(0, 229, 255, 0.2);
+            --glow-green: 0 0 20px rgba(0, 255, 136, 0.2);
+            --error-red: #ff0055;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--bg-main); color: var(--text-primary); font-family: 'Inter', sans-serif; line-height: 1.7; overflow-x: hidden; }
+        
+        body::before {
+            content: ''; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background-image: linear-gradient(rgba(0, 229, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 229, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px; z-index: -1; pointer-events: none;
+        }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+
+        /* =========================================
+           TELA DE LOGIN (NOVO)
+        ========================================= */
+        #login-screen {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: var(--bg-main); z-index: 9999;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            transition: opacity 0.8s ease;
+        }
+
+        .login-box {
+            background: rgba(10, 14, 23, 0.8); backdrop-filter: blur(15px);
+            padding: 3.5rem; border-radius: 24px; text-align: center; width: 100%; max-width: 420px;
+            border: 1px solid rgba(0, 229, 255, 0.3); box-shadow: var(--glow-cyan);
+            position: relative; overflow: hidden;
+        }
+
+        /* Efeito de Scanner no Login */
+        .login-box::after {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: conic-gradient(transparent, rgba(0, 229, 255, 0.1), transparent 30%);
+            animation: rotate 4s linear infinite; pointer-events: none; z-index: 0;
+        }
+        @keyframes rotate { 100% { transform: rotate(360deg); } }
+
+        .login-content { position: relative; z-index: 1; }
+
+        .login-box h2 { font-size: 1.8rem; margin-bottom: 0.5rem; color: #fff; letter-spacing: 2px; }
+        .login-box p { color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 2rem; }
+
+        .input-group { margin-bottom: 1.5rem; text-align: left; }
+        .input-group label { display: block; font-size: 0.8rem; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+        .input-field {
+            width: 100%; padding: 15px; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1);
+            color: #fff; border-radius: 8px; font-family: 'Inter', sans-serif; font-size: 1rem; transition: 0.3s;
+        }
+        .input-field:focus { outline: none; border-color: var(--accent-cyan); box-shadow: 0 0 10px rgba(0, 229, 255, 0.2); }
+
+        .btn-login {
+            width: 100%; padding: 16px; background: var(--accent-cyan); color: #000; border: none;
+            border-radius: 8px; font-weight: 800; font-size: 1.1rem; text-transform: uppercase; letter-spacing: 1px;
+            cursor: pointer; transition: 0.3s; margin-top: 1rem;
+        }
+        .btn-login:hover { box-shadow: var(--glow-cyan); transform: translateY(-2px); }
+
+        #error-message { color: var(--error-red); font-size: 0.85rem; margin-top: 15px; display: none; font-weight: 600; }
+        
+        /* Oculta o conteúdo principal até o login */
+        #main-presentation { display: none; opacity: 0; transition: opacity 1s ease; }
+
+        /* =========================================
+           ESTILOS DO DOSSIÊ (MANTIDOS)
+        ========================================= */
+        header { text-align: center; padding: 5rem 0 3rem; position: relative; }
+        .koda-badge { display: inline-block; padding: 8px 20px; background: rgba(0, 255, 136, 0.1); border: 1px solid var(--accent-green); color: var(--accent-green); border-radius: 30px; font-size: 0.85rem; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 2rem; box-shadow: var(--glow-green); }
+        .title { font-size: clamp(3rem, 6vw, 4.5rem); font-weight: 800; letter-spacing: -2px; color: #fff; line-height: 1.1; margin-bottom: 1rem; }
+        .title span { color: var(--accent-cyan); text-shadow: var(--glow-cyan); }
+        .subtitle { font-size: 1.2rem; color: var(--text-secondary); max-width: 700px; margin: 0 auto; }
+
+        section { margin: 6rem 0; }
+        .section-header { margin-bottom: 3rem; text-align: center; }
+        .section-header h2 { font-size: 2.2rem; color: #fff; margin-bottom: 1rem; display: block; }
+        .section-header h2 span { color: var(--accent-cyan); }
+        .section-desc { color: var(--text-secondary); font-size: 1.1rem; max-width: 800px; margin: 0 auto; }
+
+        .workflow { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; position: relative; }
+        .step-card { background: var(--bg-card); padding: 2.5rem 2rem; border-radius: 20px; text-align: center; border: 1px solid rgba(255,255,255,0.05); transition: 0.3s; }
+        .step-card:hover { background: var(--bg-card-hover); border-color: var(--accent-cyan); transform: translateY(-5px); box-shadow: var(--glow-cyan); }
+        .step-icon { height: 60px; margin-bottom: 1.5rem; color: var(--accent-cyan); }
+        .step-card h3 { font-size: 1.2rem; margin-bottom: 0.8rem; color: #fff;}
+        .step-card p { font-size: 0.95rem; color: var(--text-secondary); }
+
+        .innovation-box { background: linear-gradient(145deg, rgba(0, 229, 255, 0.1), transparent); border: 1px solid rgba(0, 229, 255, 0.2); border-left: 6px solid var(--accent-cyan); padding: 3rem; border-radius: 20px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+        .innovation-box h3 { font-size: 1.8rem; color: var(--accent-cyan); margin-bottom: 1rem; }
+        .innovation-box p { font-size: 1.1rem; color: #e2e8f0; max-width: 800px; }
+
+        .impact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+        .impact-card { background: var(--bg-card); border-radius: 16px; padding: 2rem; border-top: 4px solid; position: relative; overflow: hidden; }
+        .impact-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at top right, rgba(255,255,255,0.03), transparent); pointer-events: none; }
+        .ic-social { border-top-color: #ff007b; } .ic-social h3 { color: #ff007b; }
+        .ic-justice { border-top-color: #ffd700; } .ic-justice h3 { color: #ffd700; }
+        .ic-news { border-top-color: #00e5ff; } .ic-news h3 { color: #00e5ff; }
+        .ic-finance { border-top-color: #00ff88; } .ic-finance h3 { color: #00ff88; }
+        .impact-card h3 { font-size: 1.3rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 10px; }
+        .impact-card p { font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 1rem; }
+        .impact-result { display: inline-block; padding: 5px 12px; background: rgba(255,255,255,0.05); border-radius: 6px; font-size: 0.85rem; font-weight: 600; color: #fff; }
+
+        .synergy { text-align: center; padding: 4rem; background: rgba(0, 255, 136, 0.05); border-radius: 20px; border: 1px dashed rgba(0, 255, 136, 0.3); }
+        .synergy h3 { color: var(--accent-green); font-size: 1.5rem; margin-bottom: 1rem; }
+        .synergy p { color: #cbd5e1; font-size: 1.1rem; max-width: 700px; margin: 0 auto; }
+
+        .ceo-card { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 4rem 2rem; border-top: 1px solid rgba(255,255,255,0.1); margin-top: 6rem; }
+        .ceo-avatar { width: 100px; height: 100px; background: linear-gradient(135deg, var(--accent-cyan), var(--accent-green)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; font-weight: 800; color: #000; margin-bottom: 1.5rem; box-shadow: var(--glow-cyan); }
+        .ceo-name { font-size: 2rem; font-weight: 800; color: #fff; }
+        .ceo-role { font-size: 1rem; color: var(--accent-cyan); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 1.5rem; }
+        .ceo-quote { font-size: 1.2rem; font-style: italic; color: var(--text-secondary); max-width: 600px; position: relative; }
+        .ceo-quote::before { content: '"'; font-size: 4rem; color: rgba(0, 229, 255, 0.2); position: absolute; top: -20px; left: -30px; }
+
+        footer { text-align: center; padding: 3rem 1rem; background: #010204; border-top: 1px solid rgba(255,255,255,0.05); }
+        .footer-logo { font-size: 1.2rem; font-weight: 800; color: var(--text-primary); letter-spacing: 1px; }
+        .footer-text { font-size: 0.85rem; color: #64748b; margin-top: 10px; }
+        svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+</head>
+<body>
+
+<div id="login-screen">
+    <div class="login-box">
+        <div class="login-content">
+            <div class="koda-badge" style="margin-bottom: 1rem;">Koda Studio Artes</div>
+            <h2>HUMAN ID</h2>
+            <p>Acesso Restrito ao Dossiê Executivo</p>
+
+            <div class="input-group">
+                <label>ID de Autenticação</label>
+                <input type="text" id="login-user" class="input-field" placeholder="Insira o login" autocomplete="off">
+            </div>
+            
+            <div class="input-group">
+                <label>Chave de Segurança</label>
+                <input type="password" id="login-pass" class="input-field" placeholder="Insira a senha">
+            </div>
+
+            <button class="btn-login" onclick="validarAcesso()">Desbloquear Sistema</button>
+            <div id="error-message">⚠️ ACESSO NEGADO: Credenciais inválidas ou não autorizadas.</div>
+        </div>
+    </div>
+</div>
+
+<div id="main-presentation">
+    <header>
+        <div class="container">
+            <div class="koda-badge" id="welcome-badge">Autenticado: Nível Master</div>
+            <h1 class="title">HUMAN <span>ID</span></h1>
+            <p class="subtitle">O Antivírus da Realidade. Uma infraestrutura de autenticidade orgânica para combater a crise de confiança gerada pela Inteligência Artificial.</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <section>
+            <div class="section-header">
+                <h2>O Protocolo de <span>Autenticidade</span></h2>
+                <p class="section-desc">Como garantimos que um conteúdo é orgânico no exato milissegundo em que é criado.</p>
+            </div>
+            
+            <div class="workflow">
+                <div class="step-card">
+                    <div class="step-icon">
+                        <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                    </div>
+                    <h3>1. Lente Nativa</h3>
+                    <p>Captura bloqueada para uploads externos. O conteúdo só existe se for gerado dentro do ecossistema Human ID.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-icon" style="color: var(--accent-green);">
+                        <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+                    </div>
+                    <h3>2. Bio-Feedback</h3>
+                    <p>Sensores detectam micro-vibrações vitais e reflexos de luz pupilar, eliminando fraudes por telas gravadas.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-icon" style="color: var(--accent-purple);">
+                        <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    </div>
+                    <h3>3. Hash Criptográfico</h3>
+                    <p>Injeção de um Unique-ID nos metadados da mídia. Qualquer edição posterior quebra o código permanentemente.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-icon">
+                        <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                    </div>
+                    <h3>4. Selo de Realidade</h3>
+                    <p>Atestado visual integrado às plataformas: "Verificado pela Koda Studio Artes: 100% Humano".</p>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="innovation-box">
+                <h3>A Inovação Disruptiva: Micro-Ações</h3>
+                <p><strong>A arma definitiva contra as Deepfakes de alta velocidade.</strong> Ao realizar capturas críticas, o sistema exige uma ação aleatória instantânea (Ex: <em>"Pisque e diga a cor AZUL agora"</em>). Modelos de IA não possuem tempo de renderização em milissegundos para forjar a face, a iluminação e a fonética simultaneamente. <strong>É a prova incontestável de humanidade.</strong></p>
+            </div>
+        </section>
+
+        <section>
+            <div class="section-header">
+                <h2>Onde Seremos <span>Injetados</span></h2>
+                <p class="section-desc">O Human ID não é um simples aplicativo; é um "órgão regulador" descentralizado atuando nas principais veias da sociedade moderna.</p>
+            </div>
+
+            <div class="impact-grid">
+                <div class="impact-card ic-social">
+                    <h3><svg style="width:24px;height:24px" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg> Redes Sociais & Relacionamento</h3>
+                    <p>Integração via API no Instagram, TikTok e Tinder. O algoritmo prioriza conteúdos "Verificados", banindo perfis sintéticos e golpes românticos.</p>
+                    <div class="impact-result">Impacto: Restauração da Confiança Pública</div>
+                </div>
+                
+                <div class="impact-card ic-finance">
+                    <h3><svg style="width:24px;height:24px" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg> Bancos e Corretoras (KYC 2.0)</h3>
+                    <p>O fim dos golpes de "Falso Parente" e contas laranjas. Transações e aberturas de conta exigem a biometria dinâmica do Human ID para aprovação.</p>
+                    <div class="impact-result">Impacto: Risco Zero de Fraude de Identidade</div>
+                </div>
+
+                <div class="impact-card ic-news">
+                    <h3><svg style="width:24px;height:24px" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg> Jornalismo de Guerra</h3>
+                    <p>Agências de notícias internacionais usam o selo para comprovar que vídeos de conflitos globais não são gerados por IA para causar pânico.</p>
+                    <div class="impact-result">Impacto: Proteção da Verdade Histórica</div>
+                </div>
+
+                <div class="impact-card ic-justice">
+                    <h3><svg style="width:24px;height:24px" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg> Sistema Judiciário e Policial</h3>
+                    <p>Evidências digitais gravadas na cena de um crime recebem o Hash Criptográfico, tornando-se provas periciais inquestionáveis em tribunais.</p>
+                    <div class="impact-result">Impacto: Segurança Jurídica Plena</div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="synergy">
+                <h3>Sinergia de Ecossistema: OrçaFácil</h3>
+                <p>O Human ID é o complemento absoluto para softwares de gestão como o <strong>OrçaFácil</strong>. Prestadores de serviços enviam orçamentos com fotos geolocalizadas e verificadas pela nossa IA, provando ao cliente que as imagens do local da obra são reais e atuais, sem truques de ângulo ou edições. A confiança vende.</p>
+            </div>
+        </section>
+
+        <section class="ceo-card">
+            <div class="ceo-avatar">K</div>
+            <div class="ceo-name">KAKÁ</div>
+            <div class="ceo-role">CEO & Fundador | Koda Studio Artes</div>
+            <div class="ceo-quote">"Nós não estamos apenas desenvolvendo um software. Estamos construindo o porto seguro da realidade para a próxima década. O Human ID protege a verdade, as conexões humanas e a nossa própria história digital."</div>
+        </section>
+    </div>
+
+    <footer>
+        <div class="footer-logo">KODA STUDIO ARTES</div>
+        <div class="footer-text">Projeto Human ID © 2026. Todos os direitos reservados. Documento Estratégico e Confidencial.</div>
+    </footer>
+</div>
+
+<script>
+    // Permite logar apertando a tecla "Enter" no teclado
+    document.getElementById("login-pass").addEventListener("keypress", function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            validarAcesso();
+        }
+    });
+
+    function validarAcesso() {
+        const user = document.getElementById('login-user').value.trim();
+        const pass = document.getElementById('login-pass').value.trim();
+        const errorMsg = document.getElementById('error-message');
+        const badgeTag = document.getElementById('welcome-badge');
+        
+        // Verificação das credenciais solicitadas
+        const isMaster = (user === 'kaka' && pass === '@Ko789456');
+        const isUser = (user === 'kodastudio' && pass === '87654321');
+
+        if (isMaster || isUser) {
+            // Personaliza o título inicial dependendo de quem logou
+            if(isMaster) {
+                badgeTag.innerText = "ACESSO MASTER: CEO KAKÁ AUTENTICADO";
+                badgeTag.style.borderColor = "var(--accent-purple)";
+                badgeTag.style.color = "var(--accent-purple)";
+            } else {
+                badgeTag.innerText = "ACESSO USUÁRIO: KODA STUDIO AUTENTICADO";
+            }
+
+            // Animação de entrada
+            errorMsg.style.display = 'none';
+            const loginScreen = document.getElementById('login-screen');
+            const mainContent = document.getElementById('main-presentation');
+            
+            loginScreen.style.opacity = '0';
+            
+            setTimeout(() => {
+                loginScreen.style.display = 'none';
+                mainContent.style.display = 'block';
+                // Pequeno delay para a animação de fade-in do dossiê
+                setTimeout(() => {
+                    mainContent.style.opacity = '1';
+                }, 50);
+            }, 800);
+
+        } else {
+            // Falha no login
+            errorMsg.style.display = 'block';
+            
+            // Efeito de "tremida" (shake) na caixa de login para erro
+            const box = document.querySelector('.login-box');
+            box.style.transform = 'translateX(-10px)';
+            setTimeout(() => box.style.transform = 'translateX(10px)', 100);
+            setTimeout(() => box.style.transform = 'translateX(-10px)', 200);
+            setTimeout(() => box.style.transform = 'translateX(0)', 300);
+        }
+    }
+</script>
+
+</body>
+</html>
